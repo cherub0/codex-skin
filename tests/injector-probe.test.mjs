@@ -35,6 +35,25 @@ test("auxiliary app pages and non-app origins are still rejected", () => {
   }).codex, false);
 });
 
+test("legacy and current marker families cannot cross-combine", () => {
+  assert.equal(runProbe({
+    selectors: ["main.main-surface", '[role="main"]'],
+  }).codex, false);
+  assert.equal(runProbe({
+    selectors: [
+      '[data-app-shell-main-surface="default"]',
+      "aside.app-shell-left-panel",
+    ],
+  }).codex, false);
+  assert.equal(runProbe({
+    selectors: [
+      "main.main-surface",
+      "aside.app-shell-left-panel",
+      '[role="main"]',
+    ],
+  }).codex, true);
+});
+
 test("verification accepts an injected current home layout without the legacy hero wrapper", () => {
   assert.equal(typeof injector.verificationPass, "function");
   assert.equal(injector.verificationPass({

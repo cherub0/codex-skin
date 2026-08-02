@@ -435,8 +435,9 @@ async function readThemeSourceStamp(loadedTheme) {
 }
 
 export function codexMarkersReady(markers) {
-  return (markers.shell || markers.shellData) &&
-    (markers.sidebar || markers.composer || markers.main);
+  const contentReady = markers.composer || markers.main;
+  return (markers.shell && markers.sidebar && contentReady) ||
+    (markers.shellData && contentReady);
 }
 
 export function codexProbeExpression() {

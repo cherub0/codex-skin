@@ -59,9 +59,30 @@ assert.deepEqual(guarded.context.window.installs, [], "Auxiliary app targets mus
 guarded.markers.shell = true;
 guarded.observers[0].callback([]);
 assert.deepEqual(guarded.context.window.installs, [], "A main surface without the Codex sidebar is not sufficient.");
+guarded.markers.main = true;
+guarded.observers[0].callback([]);
+assert.deepEqual(
+  guarded.context.window.installs,
+  [],
+  "Legacy shell and content markers must not bypass the legacy sidebar requirement.",
+);
 guarded.markers.sidebar = true;
 guarded.observers[0].callback([]);
 assert.deepEqual(guarded.context.window.installs, ["guarded"], "The guarded payload should install once the shell is complete.");
+
+const incompleteCurrentSurface = createFixture();
+vm.runInNewContext(
+  earlyPayloadFor('window.installs.push("incomplete-current")', "incomplete-current"),
+  incompleteCurrentSurface.context,
+);
+incompleteCurrentSurface.markers.shellData = true;
+incompleteCurrentSurface.markers.sidebar = true;
+incompleteCurrentSurface.observers[0].callback([]);
+assert.deepEqual(
+  incompleteCurrentSurface.context.window.installs,
+  [],
+  "A current surface plus sidebar must still wait for current content.",
+);
 
 const currentSurface = createFixture();
 vm.runInNewContext(
@@ -82,6 +103,7 @@ vm.runInNewContext(earlyPayloadFor('window.installs.push("old")', "old"), genera
 vm.runInNewContext(earlyPayloadFor('window.installs.push("new")', "new"), generations.context);
 generations.markers.shell = true;
 generations.markers.sidebar = true;
+generations.markers.main = true;
 for (const observer of generations.observers) observer.callback([]);
 assert.deepEqual(
   generations.context.window.installs,
