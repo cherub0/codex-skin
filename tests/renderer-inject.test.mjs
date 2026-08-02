@@ -143,4 +143,20 @@ assert.doesNotMatch(
   "The fixed light task surface must not regress to a black background.",
 );
 
+assert.match(
+  css,
+  /#codex-qq-skin-companion\s*\{[\s\S]*?--dream-companion-height:\s*clamp\(220px,\s*30vh,\s*276px\)/,
+  "The companion card must use the compact selected height.",
+);
+assert.match(
+  css,
+  /@media\s*\(max-width:\s*1179px\)[\s\S]*?#codex-qq-skin-companion[\s\S]*?display:\s*none\s*!important/,
+  "The companion must yield to task content below the three-pane threshold.",
+);
+assert.match(
+  css,
+  /dream-retro-toolbar button[\s\S]*?color:\s*#214f78/,
+  "Toolbar labels must be readable on the light QQ toolbar.",
+);
+
 console.log("PASS: QQ renderer template exposes required payload hooks and chrome IDs.");

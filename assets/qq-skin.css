@@ -310,6 +310,11 @@ html.codex-qq-skin body > #root > div:first-of-type {
   white-space: nowrap;
 }
 
+.dream-retro-toolbar button {
+  color: #214f78;
+  text-shadow: none;
+}
+
 .dream-retro-toolbar i {
   width: 1px;
   height: 18px;
@@ -750,7 +755,7 @@ html.codex-qq-skin main.main-surface > header.app-header-tint {
 /* Classic three-pane companion rail. Codex owns the pinned summary panel in
    the upper-right; this non-interactive card occupies only the lower section. */
 #codex-qq-skin-companion {
-  --dream-companion-height: clamp(250px, 36vh, 318px);
+  --dream-companion-height: clamp(220px, 30vh, 276px);
   position: fixed;
   right: var(--dream-right-panel-right, 20px);
   bottom: calc(12px + var(--dream-right-tray-inset, 10px));
@@ -987,8 +992,8 @@ html.codex-qq-skin[data-dream-three-pane="true"] [data-pip-obstacle="thread-summ
   position: relative !important;
   z-index: 4 !important;
   isolation: isolate !important;
-  height: calc(100vh - clamp(250px, 36vh, 318px) - 92px) !important;
-  max-height: calc(100vh - clamp(250px, 36vh, 318px) - 92px) !important;
+  height: calc(100vh - clamp(220px, 30vh, 276px) - 122px) !important;
+  max-height: calc(100vh - clamp(220px, 30vh, 276px) - 122px) !important;
   min-height: 220px !important;
   align-self: flex-start !important;
   margin-top: 8px !important;
@@ -1025,6 +1030,15 @@ html.codex-qq-skin[data-dream-three-pane="true"]
   opacity: 1 !important;
 }
 
+html.codex-qq-skin[data-dream-shell="light"]
+  [data-pip-obstacle="thread-summary-panel"],
+html.codex-qq-skin[data-dream-shell="light"] #codex-qq-skin-companion {
+  border-color: #78add8 !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #ffffff, #e8f5ff) !important;
+  box-shadow: 0 5px 14px rgb(45 96 145 / .12) !important;
+}
+
 /* Classic blue-silver workspace. These selectors use Codex's stable action
    and conversation attributes so native navigation, drag/drop and virtualized
    turn measurement keep working. */
@@ -1049,15 +1063,21 @@ html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
   background: var(--dream-classic-panel) !important;
 }
 
-html.codex-qq-skin[data-dream-shell="light"]:is([data-dream-three-pane="true"], :has(main.main-surface.qq-skin-home-shell))
-  aside.app-shell-left-panel {
-  border-right: 1px solid rgb(46 108 172 / .72) !important;
+html.codex-qq-skin[data-dream-shell="light"] aside.app-shell-left-panel {
+  border-right: 1px solid rgb(94 158 208 / .62) !important;
   border-radius: 0 !important;
-  background:
-    linear-gradient(90deg, rgb(246 251 255 / .98), rgb(218 235 250 / .98)) !important;
-  box-shadow:
-    inset -1px 0 rgb(255 255 255 / .76),
-    4px 0 14px rgb(41 91 143 / .12) !important;
+  background: linear-gradient(180deg, #f8fcff 0%, #e2f2ff 56%, #edf7ff 100%) !important;
+  box-shadow: 4px 0 12px rgb(38 91 143 / .08) !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  aside.app-shell-left-panel [aria-current="page"],
+html.codex-qq-skin[data-dream-shell="light"]
+  aside.app-shell-left-panel [class~="bg-token-list-hover-background"] {
+  color: #0f5795 !important;
+  border: 1px solid rgb(94 160 212 / .58) !important;
+  background: linear-gradient(180deg, #e4f3ff, #c6e5fb) !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / .86), 0 2px 6px rgb(42 92 143 / .10) !important;
 }
 
 html.codex-qq-skin[data-dream-shell="light"]:is([data-dream-three-pane="true"], :has(main.main-surface.qq-skin-home-shell))
@@ -1312,7 +1332,10 @@ html.codex-qq-skin[data-dream-shell="light"]
 }
 
 @media (max-width: 1179px) {
-  #codex-qq-skin-companion { display: none !important; }
+  #codex-qq-skin-companion,
+  #codex-qq-skin-right-tray {
+    display: none !important;
+  }
 }
 
 .qq-skin-brand {
