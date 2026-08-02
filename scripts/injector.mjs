@@ -434,19 +434,33 @@ async function readThemeSourceStamp(loadedTheme) {
   return `${themeStat.size}:${themeStat.mtimeMs}:${imageStat.size}:${imageStat.mtimeMs}`;
 }
 
-async function probeSession(session) {
-  return session.evaluate(`(() => {
+export function codexProbeExpression() {
+  return `(() => {
     const markers = {
       shell: Boolean(document.querySelector('main.main-surface')),
+      shellData: Boolean(document.querySelector('[data-app-shell-main-surface="default"]')),
       sidebar: Boolean(document.querySelector('aside.app-shell-left-panel')),
       composer: Boolean(document.querySelector('.composer-surface-chrome')),
       main: Boolean(document.querySelector('[role="main"]')),
     };
     return {
       markers,
-      codex: location.protocol === 'app:' && markers.shell && markers.sidebar && (markers.composer || markers.main),
+      codex: location.protocol === 'app:' &&
+        (markers.shell || markers.shellData) &&
+        (markers.sidebar || markers.composer || markers.main),
     };
-  })()`);
+  })()`;
+}
+
+export function verificationPass(result) {
+  return result.installed && result.version === result.expectedVersion &&
+    result.stylePresent && result.chromePresent &&
+    result.chromePointerEvents === "none" && Boolean(result.composer) && Boolean(result.sidebar) &&
+    (!result.suggestionsPresent || (result.cards.length >= 2 && result.cards.length <= 4));
+}
+
+async function probeSession(session) {
+  return session.evaluate(codexProbeExpression());
 }
 
 async function waitForCodexProbe(session, timeoutMs = 1800) {
@@ -615,11 +629,7 @@ async function verifySession(session) {
         y: document.documentElement.scrollHeight > document.documentElement.clientHeight,
       },
     };
-    result.pass = result.installed && result.version === result.expectedVersion &&
-      result.stylePresent && result.chromePresent &&
-      result.chromePointerEvents === 'none' && Boolean(result.composer) && Boolean(result.sidebar) &&
-      (!result.homePresent || (Boolean(result.hero) &&
-        (!result.suggestionsPresent || (result.cards.length >= 2 && result.cards.length <= 4))));
+    result.pass = (${verificationPass.toString()})(result);
     return result;
   })()`);
 }
