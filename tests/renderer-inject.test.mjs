@@ -180,8 +180,8 @@ assert.match(
 );
 assert.match(
   css,
-  /\[data-local-conversation-item-target-ids\^="exec-"\]\s+\.group\\\/activity-header\s+\[class\*="text-token-conversation-summary-"\]\s*\{[^}]*color:\s*#315b82\s*!important/,
-  "Command status labels must be readable on the light auxiliary surface.",
+  /\[data-local-conversation-item-target-ids\^="exec-"\]\s+\.group\\\/activity-header\s*\{[^}]*--color-token-description-foreground:\s*#315b82[^}]*--color-token-conversation-summary-trailing:\s*#315b82[^}]*--color-token-conversation-body:\s*#315b82/,
+  "File, edit, and command labels must remap native foreground tokens to readable blue-gray values.",
 );
 assert.doesNotMatch(
   css,
