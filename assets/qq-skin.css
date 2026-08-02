@@ -723,26 +723,26 @@ html.codex-qq-skin main.main-surface > header.app-header-tint {
 
 html.codex-qq-skin[data-dream-shell="light"]
   :is(div, header):has(> [role="menubar"])
-  :is(button, [role="button"], [role="menuitem"]) {
+  > [role="menubar"] > [role="menuitem"] {
   color: #245f91 !important;
 }
 
 html.codex-qq-skin[data-dream-shell="light"]
   :is(div, header):has(> [role="menubar"])
-  :is(button, [role="button"], [role="menuitem"]) :is(svg, svg *) {
+  > [role="menubar"] > [role="menuitem"] :is(svg, svg *) {
   color: inherit !important;
 }
 
 html.codex-qq-skin[data-dream-shell="light"]
   :is(div, header):has(> [role="menubar"])
-  :is(button, [role="button"], [role="menuitem"]):not(:disabled):not([aria-disabled="true"]):hover {
+  > [role="menubar"] > [role="menuitem"]:not(:disabled):not([aria-disabled="true"]):hover {
   background: #dceeff !important;
   border-radius: 6px;
 }
 
 html.codex-qq-skin[data-dream-shell="light"]
   :is(div, header):has(> [role="menubar"])
-  :is(button, [role="button"], [role="menuitem"]):is(
+  > [role="menubar"] > [role="menuitem"]:is(
     :active,
     [aria-expanded="true"],
     [aria-pressed="true"],
@@ -753,14 +753,14 @@ html.codex-qq-skin[data-dream-shell="light"]
 
 html.codex-qq-skin[data-dream-shell="light"]
   :is(div, header):has(> [role="menubar"])
-  :is(button, [role="button"], [role="menuitem"]):focus-visible {
+  > [role="menubar"] > [role="menuitem"]:focus-visible {
   outline: 2px solid #2e78b7 !important;
   outline-offset: 1px;
 }
 
 html.codex-qq-skin[data-dream-shell="light"]
   :is(div, header):has(> [role="menubar"])
-  :is(button, [role="button"], [role="menuitem"]):is(:disabled, [aria-disabled="true"]) {
+  > [role="menubar"] > [role="menuitem"]:is(:disabled, [aria-disabled="true"]) {
   color: #7892aa !important;
 }
 
