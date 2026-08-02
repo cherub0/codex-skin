@@ -38,4 +38,25 @@ assert.doesNotMatch(
   "The skin must preserve Codex's native fixed header so the side-panel toggle remains reachable.",
 );
 
+assert.match(
+  css,
+  /data-dream-shell="light"[^}]*main\.main-surface:not\(\.qq-skin-home-shell\)[\s\S]*?background:\s*#f7fbff\s*!important/,
+  "The fixed light shell must paint the task surface light blue-white.",
+);
+assert.match(
+  css,
+  /data-user-message-bubble="true"[\s\S]*?background:\s*linear-gradient\(180deg,\s*#eef7ff,\s*#dcecf9\)\s*!important/,
+  "User messages must retain the selected pale-blue QQ bubble.",
+);
+assert.match(
+  css,
+  /composer-surface-chrome[\s\S]*?background:\s*linear-gradient\(180deg,\s*#ffffff\s*0%,\s*#eaf6ff\s*100%\)\s*!important/,
+  "The task composer must use the selected white-blue panel.",
+);
+assert.doesNotMatch(
+  css,
+  /data-dream-shell="light"[^}]*main\.main-surface:not\(\.qq-skin-home-shell\)[^{]*\{[^}]*background:\s*(?:#111318|#000|black)/i,
+  "The fixed light task surface must not regress to a black background.",
+);
+
 console.log("PASS: QQ renderer template exposes required payload hooks and chrome IDs.");
