@@ -9,7 +9,7 @@
   "statusText": "QQ SKIN ONLINE",
   "quote": "Make something wonderful",
   "image": "qq-reference.png",
-  "appearance": "auto",
+  "appearance": "light",
   "layout": {
     "mode": "classic-three-pane",
     "rightPanel": "open",

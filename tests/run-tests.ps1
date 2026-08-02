@@ -647,11 +647,11 @@ try {
   $initialTheme = Read-QQSkinTheme -ThemeDirectory $themePaths.Active
   if ($initialTheme.Theme.id -cne 'retro-qq-windows' -or
     $initialTheme.Theme.name -cne 'Codex Retro QQ Skin' -or
-    $initialTheme.Theme.appearance -cne 'auto' -or
+    $initialTheme.Theme.appearance -cne 'light' -or
     $initialTheme.Theme.art.safeArea -cne 'center' -or
     $initialTheme.Theme.art.taskMode -cne 'ambient' -or
     [System.IO.Path]::GetExtension($initialTheme.ImagePath) -cne '.png') {
-    throw 'Default Windows theme did not seed the Retro QQ wallpaper contract.'
+    throw 'Default Windows theme did not seed the fixed light Retro QQ contract.'
   }
   $preseededThemes = @(Get-QQSkinSavedThemes -StateRoot $themeStateRoot)
   if ($preseededThemes.Count -ne 1 -or
