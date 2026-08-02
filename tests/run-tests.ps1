@@ -633,6 +633,52 @@ try {
     throw 'Stale state was not preserved under an archive name.'
   }
 
+  $migrationThemeStateRoot = Join-Path $temporaryRoot 'theme-migration-state'
+  $migrationThemePaths = Get-QQSkinThemePaths -StateRoot $migrationThemeStateRoot
+  $migrationPresetDirectory = Join-Path $migrationThemePaths.Saved 'preset-classic-retro-qq'
+  New-Item -ItemType Directory -Force -Path $migrationThemePaths.Active, $migrationPresetDirectory | Out-Null
+  Copy-Item -LiteralPath (Join-Path $Root 'assets\qq-reference.png') `
+    -Destination (Join-Path $migrationThemePaths.Active 'existing-custom.png')
+  Copy-Item -LiteralPath (Join-Path $Root 'assets\qq-reference.png') `
+    -Destination (Join-Path $migrationPresetDirectory 'qq-reference.png')
+  $existingActiveTheme = [pscustomobject]@{
+    schemaVersion = 77
+    id = 'existing-custom'
+    name = 'Existing custom theme'
+    image = 'existing-custom.png'
+    appearance = 'auto'
+    unrelatedScalar = 'preserve-me'
+    unrelatedNested = [pscustomobject]@{
+      enabled = $true
+      labels = @('alpha', 'beta')
+      child = [pscustomobject]@{ value = 42 }
+    }
+  }
+  Write-QQSkinTheme -ThemeDirectory $migrationThemePaths.Active -Theme $existingActiveTheme
+  Write-QQSkinTheme -ThemeDirectory $migrationPresetDirectory -Theme ([pscustomobject]@{
+    id = 'retro-qq-windows'
+    name = 'Stale bundled preset'
+    image = 'qq-reference.png'
+    appearance = 'auto'
+    stale = $true
+  })
+  $expectedMigratedActive = $existingActiveTheme | ConvertTo-Json -Depth 8 | ConvertFrom-Json
+  $expectedMigratedActive.appearance = 'light'
+  $null = Initialize-QQSkinThemeStore -SkillRoot $Root -StateRoot $migrationThemeStateRoot
+  $migratedActive = Read-QQSkinTheme -ThemeDirectory $migrationThemePaths.Active
+  if (($migratedActive.Theme | ConvertTo-Json -Depth 8 -Compress) -cne
+      ($expectedMigratedActive | ConvertTo-Json -Depth 8 -Compress)) {
+    throw 'Theme-store reinstall did not normalize an existing active theme to light while preserving every unrelated JSON field.'
+  }
+  $bundledTheme = (Read-QQSkinUtf8File -Path (Join-Path $Root 'assets\theme.json')) | ConvertFrom-Json
+  $migratedPreset = Read-QQSkinTheme -ThemeDirectory $migrationPresetDirectory
+  if (($migratedPreset.Theme | ConvertTo-Json -Depth 8 -Compress) -cne
+      ($bundledTheme | ConvertTo-Json -Depth 8 -Compress) -or
+    (Get-FileHash -Algorithm SHA256 -LiteralPath $migratedPreset.ImagePath).Hash -cne
+      (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $Root 'assets\qq-reference.png')).Hash) {
+    throw 'Theme-store reinstall did not refresh the bundled preset to the fixed-light source contract.'
+  }
+
   $themeStateRoot = Join-Path $temporaryRoot 'theme-state'
   $legacyPresetDirectory = Join-Path $themeStateRoot 'themes\preset-romantic-rose'
   $customThemeDirectory = Join-Path $themeStateRoot 'themes\custom-keepme'
@@ -663,6 +709,7 @@ try {
     -Theme $null -Name '测试主题' -StateRoot $themeStateRoot
   if ($updatedTheme.Theme.name -cne '测试主题' -or
     $updatedTheme.Theme.id -cne 'custom' -or
+    $updatedTheme.Theme.appearance -cne 'light' -or
     $updatedTheme.Theme.art.safeArea -cne 'auto' -or
     $updatedTheme.Theme.art.taskMode -cne 'auto' -or
     -not (Test-QQSkinThemePathWithin -Path $updatedTheme.ImagePath -Root $themePaths.Active)) {
@@ -671,6 +718,7 @@ try {
   $null = Initialize-QQSkinThemeStore -SkillRoot $Root -StateRoot $themeStateRoot
   $idempotentTheme = Read-QQSkinTheme -ThemeDirectory $themePaths.Active
   if ($idempotentTheme.Theme.id -cne 'custom' -or
+    $idempotentTheme.Theme.appearance -cne 'light' -or
     @(Get-QQSkinSavedThemes -StateRoot $themeStateRoot).Count -ne 1) {
     throw 'Theme-store initialization overwrote the active custom theme or duplicated its bundled preset.'
   }

@@ -1063,6 +1063,14 @@ html.codex-qq-skin[data-dream-shell="light"] {
   --dream-classic-selected: #cfe7fb;
 }
 
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) {
+  background: #f7fbff !important;
+}
+
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
   :is(
     main.main-surface:not(.qq-skin-home-shell),
@@ -1334,15 +1342,33 @@ html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
     main.main-surface:not(.qq-skin-home-shell),
     [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
   )
-  [data-content-search-unit-key$=":assistant"] pre {
+  :is(
+    [data-content-search-unit-key$=":assistant"],
+    [class*="_markdown"]
+  ) pre {
   overflow: auto !important;
-  border: 1px solid rgb(72 132 190 / .46) !important;
+  border: 1px solid #36506f !important;
   border-radius: 7px !important;
-  background: linear-gradient(180deg, #f2f8fe, #e3f0fb) !important;
-  color: #173b5e !important;
+  background: #111827 !important;
+  color: #eaf4ff !important;
   box-shadow:
-    inset 0 1px rgb(255 255 255 / .92),
-    0 2px 5px rgb(48 95 141 / .08) !important;
+    inset 0 1px rgb(255 255 255 / .08),
+    0 2px 5px rgb(17 24 39 / .24) !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  )
+  :is(
+    [data-content-search-unit-key$=":assistant"],
+    [class*="_markdown"]
+  ) pre code {
+  border: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  box-shadow: none !important;
 }
 
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]

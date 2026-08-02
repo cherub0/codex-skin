@@ -13,7 +13,13 @@ function createFixture() {
   const observers = [];
   const timers = new Map();
   let nextTimer = 1;
-  const markers = { shell: false, sidebar: false };
+  const markers = {
+    shell: false,
+    shellData: false,
+    sidebar: false,
+    composer: false,
+    main: false,
+  };
   const context = {
     window: { installs: [] },
     document: {
@@ -21,7 +27,10 @@ function createFixture() {
       body: {},
       querySelector(selector) {
         if (selector === "main.main-surface") return markers.shell ? {} : null;
+        if (selector === '[data-app-shell-main-surface="default"]') return markers.shellData ? {} : null;
         if (selector === "aside.app-shell-left-panel") return markers.sidebar ? {} : null;
+        if (selector === ".composer-surface-chrome") return markers.composer ? {} : null;
+        if (selector === '[role="main"]') return markers.main ? {} : null;
         return null;
       },
     },
@@ -53,6 +62,20 @@ assert.deepEqual(guarded.context.window.installs, [], "A main surface without th
 guarded.markers.sidebar = true;
 guarded.observers[0].callback([]);
 assert.deepEqual(guarded.context.window.installs, ["guarded"], "The guarded payload should install once the shell is complete.");
+
+const currentSurface = createFixture();
+vm.runInNewContext(
+  earlyPayloadFor('window.installs.push("current")', "current"),
+  currentSurface.context,
+);
+currentSurface.markers.shellData = true;
+currentSurface.markers.main = true;
+currentSurface.observers[0].callback([]);
+assert.deepEqual(
+  currentSurface.context.window.installs,
+  ["current"],
+  "The current stable surface must install before the sidebar mounts.",
+);
 
 const generations = createFixture();
 vm.runInNewContext(earlyPayloadFor('window.installs.push("old")', "old"), generations.context);

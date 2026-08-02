@@ -112,6 +112,11 @@ assert.match(
   /html\.codex-qq-skin\[data-dream-shell="light"\]\[data-dream-three-pane="true"\]\s+:is\(\s*main\.main-surface:not\(\.qq-skin-home-shell\),\s*\[data-app-shell-main-surface="default"\]:not\(\.qq-skin-home-shell\)\s*\)\s*\{[^}]*background:\s*#f7fbff\s*!important/,
   "The current stable Codex task surface must receive the fixed-light background.",
 );
+assert.match(
+  css,
+  /html\.codex-qq-skin\[data-dream-shell="light"\]\s+:is\(\s*main\.main-surface:not\(\.qq-skin-home-shell\),\s*\[data-app-shell-main-surface="default"\]:not\(\.qq-skin-home-shell\)\s*\)\s*\{[^}]*background:\s*#f7fbff\s*!important/,
+  "The current stable Codex task surface must stay light without three-pane layout mode.",
+);
 for (const contract of [
   { selector: "\\[data-turn-key\\]", label: "conversation cards" },
   { selector: "\\[data-user-message-bubble=\"true\"\\]", label: "user bubbles" },
@@ -157,6 +162,21 @@ assert.match(
   css,
   /composer-surface-chrome[\s\S]*?background:\s*linear-gradient\(180deg,\s*#ffffff\s*0%,\s*#eaf6ff\s*100%\)\s*!important/,
   "The task composer must use the selected white-blue panel.",
+);
+assert.match(
+  css,
+  /:is\(\s*\[data-content-search-unit-key\$=":assistant"\],\s*\[class\*="_markdown"\]\s*\)\s+pre\s*\{[^}]*background:\s*#111827\s*!important[^}]*color:\s*#eaf4ff\s*!important/,
+  "Assistant preformatted technical containers must use the selected dark palette.",
+);
+assert.match(
+  css,
+  /:is\(\s*\[data-content-search-unit-key\$=":assistant"\],\s*\[class\*="_markdown"\]\s*\)\s+pre\s+code\s*\{[^}]*background:\s*transparent\s*!important[^}]*color:\s*inherit\s*!important/,
+  "Code inside a dark preformatted container must inherit its technical palette.",
+);
+assert.match(
+  css,
+  /:not\(pre\)\s*>\s*code[\s\S]*?background:\s*#e8f2fb\s*!important[^}]*color:\s*#1d4c78\s*!important/,
+  "Inline code must retain its light fixed-theme treatment.",
 );
 assert.match(
   css,

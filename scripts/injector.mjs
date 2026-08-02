@@ -434,6 +434,11 @@ async function readThemeSourceStamp(loadedTheme) {
   return `${themeStat.size}:${themeStat.mtimeMs}:${imageStat.size}:${imageStat.mtimeMs}`;
 }
 
+export function codexMarkersReady(markers) {
+  return (markers.shell || markers.shellData) &&
+    (markers.sidebar || markers.composer || markers.main);
+}
+
 export function codexProbeExpression() {
   return `(() => {
     const markers = {
@@ -446,8 +451,7 @@ export function codexProbeExpression() {
     return {
       markers,
       codex: location.protocol === 'app:' &&
-        (markers.shell || markers.shellData) &&
-        (markers.sidebar || markers.composer || markers.main),
+        (${codexMarkersReady.toString()})(markers),
     };
   })()`;
 }
@@ -534,9 +538,14 @@ export function earlyPayloadFor(payload, revision) {
       if (window[generationKey] !== generation) { stop(); return true; }
       const root = document.documentElement;
       if (!root || !document.body) return false;
-      const shell = document.querySelector('main.main-surface');
-      const sidebar = document.querySelector('aside.app-shell-left-panel');
-      if (!shell || !sidebar) return false;
+      const markers = {
+        shell: Boolean(document.querySelector('main.main-surface')),
+        shellData: Boolean(document.querySelector('[data-app-shell-main-surface="default"]')),
+        sidebar: Boolean(document.querySelector('aside.app-shell-left-panel')),
+        composer: Boolean(document.querySelector('.composer-surface-chrome')),
+        main: Boolean(document.querySelector('[role="main"]')),
+      };
+      if (!(${codexMarkersReady.toString()})(markers)) return false;
       stop();
       ${payload};
       window[appliedKey] = generation;
