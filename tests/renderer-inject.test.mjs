@@ -8,12 +8,51 @@ const windowsRoot = path.resolve(here, "..");
 const template = await fs.readFile(path.join(windowsRoot, "assets", "renderer-inject.js"), "utf8");
 const css = await fs.readFile(path.join(windowsRoot, "assets", "qq-skin.css"), "utf8");
 
+function splitSelectorList(selectors) {
+  const result = [];
+  let depth = 0;
+  let start = 0;
+
+  for (let index = 0; index < selectors.length; index += 1) {
+    if (selectors[index] === "(" || selectors[index] === "[") depth += 1;
+    if (selectors[index] === ")" || selectors[index] === "]") depth -= 1;
+    if (selectors[index] === "," && depth === 0) {
+      result.push(selectors.slice(start, index));
+      start = index + 1;
+    }
+  }
+
+  result.push(selectors.slice(start));
+  return result;
+}
+
+function isThreePanePrimaryTaskSurfaceSelector(selector) {
+  const taskSurface = "main.main-surface:not(.qq-skin-home-shell)";
+  const targetIndex = selector.indexOf(taskSurface);
+  if (targetIndex === -1 || !selector.startsWith("html.codex-qq-skin")) return false;
+  if (!selector.includes('[data-dream-shell="light"]') || !selector.includes('[data-dream-three-pane="true"]')) return false;
+
+  const rawSuffix = selector.slice(targetIndex + taskSurface.length);
+  if (rawSuffix.trim() && rawSuffix.length !== rawSuffix.trimStart().length) return false;
+
+  const suffix = rawSuffix.trim();
+  if (suffix.startsWith("::")) return false;
+
+  let depth = 0;
+  for (let index = 0; index < suffix.length; index += 1) {
+    if (suffix[index] === "(" || suffix[index] === "[") depth += 1;
+    if (suffix[index] === ")" || suffix[index] === "]") depth -= 1;
+    if (depth === 0 && (/\s/.test(suffix[index]) || ">+~".includes(suffix[index]))) return false;
+  }
+
+  return true;
+}
+
 function assertThreePaneFixedLightTaskSurfaceWins(stylesheet) {
-  const primarySelector = /^(?=[\s\S]*\[data-dream-shell="light"\])(?=[\s\S]*\[data-dream-three-pane="true"\])html\.codex-qq-skin[\s\S]*main\.main-surface:not\(\.qq-skin-home-shell\)\s*$/;
   const backgrounds = [];
 
   for (const [, selectors, declarations] of stylesheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (!selectors.split(",").some((selector) => primarySelector.test(selector.trim()))) continue;
+    if (!splitSelectorList(selectors).some((selector) => isThreePanePrimaryTaskSurfaceSelector(selector.trim()))) continue;
 
     for (const [, property, value] of declarations.matchAll(/\b(background(?:-color)?)\s*:\s*([^;{}]+?)\s*!important\s*;/g)) {
       backgrounds.push({ property, value: value.trim() });
@@ -77,6 +116,16 @@ html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
 `),
   /must have no competing background declaration/,
   "The regression fixture must reject a later competing three-pane task-surface background.",
+);
+assert.throws(
+  () => assertThreePaneFixedLightTaskSurfaceWins(`${css}
+html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
+  main.main-surface:not(.qq-skin-home-shell):hover {
+  background: #111318 !important;
+}
+`),
+  /must have no competing background declaration/,
+  "The regression fixture must reject a later, more-specific three-pane task-surface background.",
 );
 assert.match(
   css,
