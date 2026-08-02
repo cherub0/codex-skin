@@ -4,7 +4,7 @@
 
 **Goal:** Make the fixed-light native Codex top-bar labels and action icons QQ blue, with pale-blue hover and selected states, without changing the current layout or native behavior.
 
-**Architecture:** Extend the existing fixed-light rule for `main.main-surface > header.app-header-tint`; keep the change presentation-only and anchored to that verified native header. Add source-level regression assertions to the existing renderer test so the foreground, SVG inheritance, interaction states, focus treatment, and selector isolation remain stable without adding renderer markup or JavaScript markers.
+**Architecture:** Target the semantic application top bar whose container directly owns `[role="menubar"]`; keep the change presentation-only and independent of generated CSS-module class names. Add source-level regression assertions to the existing renderer test so the foreground, SVG inheritance, interaction states, focus treatment, and selector isolation remain stable without adding renderer markup or JavaScript markers.
 
 **Tech Stack:** CSS, JavaScript, Node.js 24 built-in test runner, PowerShell 5.1 runtime tests, existing CDP injector.
 
@@ -17,7 +17,7 @@
 - Use `#c7e3fa` for pressed, expanded, selected, or open states.
 - Preserve an explicit blue keyboard-focus outline.
 - Use muted blue-gray only for genuinely disabled controls.
-- Scope every new rule to `html.codex-qq-skin[data-dream-shell="light"] main.main-surface > header.app-header-tint`.
+- Scope every new rule to `html.codex-qq-skin[data-dream-shell="light"] :is(div, header):has(> [role="menubar"])`.
 - Do not add, remove, reorder, clone, cover, or intercept native controls.
 - Do not set `pointer-events`, alter accessible names or tab order, or introduce global button/foreground-token overrides.
 - Do not change the injected Retro QQ toolbar, native window controls, left-aligned title penguin, sidebars, conversation content, editor, terminal, or dialogs.
@@ -31,15 +31,15 @@
 - Modify: `assets/qq-skin.css:717-723`
 
 **Interfaces:**
-- Consumes: The existing native header `main.main-surface > header.app-header-tint` and its native `button`, `[role="button"]`, and `[role="menuitem"]` descendants.
-- Produces: A fixed-light-only CSS contract for `.app-header-tint` controls; no new JavaScript function, DOM marker, event handler, or exported interface.
+- Consumes: The semantic application top-bar container that directly owns `[role="menubar"]`, plus its native `button`, `[role="button"]`, and `[role="menuitem"]` descendants.
+- Produces: A fixed-light-only CSS contract for application top-bar controls; no generated class dependency, JavaScript function, DOM marker, event handler, or exported interface.
 
 - [ ] **Step 1: Add failing source-level regression assertions**
 
 Insert the following assertions immediately after the existing native-header geometry assertion in `tests/renderer-inject.test.mjs`:
 
 ```js
-const nativeTopBarScope = String.raw`html\.codex-qq-skin\[data-dream-shell="light"\]\s+main\.main-surface\s*>\s*header\.app-header-tint`;
+const nativeTopBarScope = String.raw`html\.codex-qq-skin\[data-dream-shell="light"\]\s+:is\(\s*div\s*,\s*header\s*\):has\(\s*>\s*\[role="menubar"\]\s*\)`;
 const nativeTopBarControls = String.raw`:is\(\s*button\s*,\s*\[role="button"\]\s*,\s*\[role="menuitem"\]\s*\)`;
 
 assert.match(
@@ -87,30 +87,30 @@ Expected: exit code `1`; the first new assertion reports that the fixed-light na
 
 - [ ] **Step 3: Add the minimal scoped CSS implementation**
 
-Append the following rules immediately after the existing `main.main-surface > header.app-header-tint` block in `assets/qq-skin.css`:
+Append the following rules immediately after the existing native-header block in `assets/qq-skin.css`:
 
 ```css
 html.codex-qq-skin[data-dream-shell="light"]
-  main.main-surface > header.app-header-tint
+  :is(div, header):has(> [role="menubar"])
   :is(button, [role="button"], [role="menuitem"]) {
   color: #245f91 !important;
 }
 
 html.codex-qq-skin[data-dream-shell="light"]
-  main.main-surface > header.app-header-tint
+  :is(div, header):has(> [role="menubar"])
   :is(button, [role="button"], [role="menuitem"]) :is(svg, svg *) {
   color: inherit !important;
 }
 
 html.codex-qq-skin[data-dream-shell="light"]
-  main.main-surface > header.app-header-tint
+  :is(div, header):has(> [role="menubar"])
   :is(button, [role="button"], [role="menuitem"]):not(:disabled):not([aria-disabled="true"]):hover {
   background: #dceeff !important;
   border-radius: 6px;
 }
 
 html.codex-qq-skin[data-dream-shell="light"]
-  main.main-surface > header.app-header-tint
+  :is(div, header):has(> [role="menubar"])
   :is(button, [role="button"], [role="menuitem"]):is(
     :active,
     [aria-expanded="true"],
@@ -121,20 +121,20 @@ html.codex-qq-skin[data-dream-shell="light"]
 }
 
 html.codex-qq-skin[data-dream-shell="light"]
-  main.main-surface > header.app-header-tint
+  :is(div, header):has(> [role="menubar"])
   :is(button, [role="button"], [role="menuitem"]):focus-visible {
   outline: 2px solid #2e78b7 !important;
   outline-offset: 1px;
 }
 
 html.codex-qq-skin[data-dream-shell="light"]
-  main.main-surface > header.app-header-tint
+  :is(div, header):has(> [role="menubar"])
   :is(button, [role="button"], [role="menuitem"]):is(:disabled, [aria-disabled="true"]) {
   color: #7892aa !important;
 }
 ```
 
-Do not add `padding`, `margin`, `gap`, `width`, `height`, `position`, `display`, `pointer-events`, or z-index declarations. Do not change `assets/renderer-inject.js`; the stable header selector is sufficient and avoids a new lifecycle surface.
+Do not add `padding`, `margin`, `gap`, `width`, `height`, `position`, `display`, `pointer-events`, or z-index declarations. Do not change `assets/renderer-inject.js`; the semantic menubar ownership selector is sufficient and avoids a new lifecycle surface.
 
 - [ ] **Step 4: Run focused and full automated verification**
 
@@ -169,9 +169,9 @@ Capture the checked state as `logs/native-topbar-contrast.png`; keep it as an ig
 - [ ] **Step 6: Commit the implementation**
 
 ```powershell
-git add -- assets/qq-skin.css tests/renderer-inject.test.mjs
+git add -- assets/qq-skin.css tests/renderer-inject.test.mjs docs/superpowers/plans/2026-08-02-native-topbar-contrast.md
 git diff --cached --check
 git commit -m "Improve native top bar contrast"
 ```
 
-The commit must contain only the CSS contract and its regression assertions.
+The commit contains the CSS contract, its regression assertions, and this plan correction reflecting the verified Codex 26.727 semantic top-bar structure.

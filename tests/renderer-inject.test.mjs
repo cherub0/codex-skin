@@ -117,6 +117,40 @@ assert.doesNotMatch(
   "The skin must preserve Codex's native fixed header so the side-panel toggle remains reachable.",
 );
 
+const nativeTopBarScope = String.raw`html\.codex-qq-skin\[data-dream-shell="light"\]\s+:is\(\s*div\s*,\s*header\s*\):has\(\s*>\s*\[role="menubar"\]\s*\)`;
+const nativeTopBarControls = String.raw`:is\(\s*button\s*,\s*\[role="button"\]\s*,\s*\[role="menuitem"\]\s*\)`;
+
+assert.match(
+  css,
+  new RegExp(`${nativeTopBarScope}\\s+${nativeTopBarControls}\\s*\\{[^}]*color:\\s*#245f91\\s*!important`),
+  "Fixed-light native top-bar labels and controls must use QQ blue.",
+);
+assert.match(
+  css,
+  new RegExp(`${nativeTopBarScope}\\s+${nativeTopBarControls}\\s+:is\\(\\s*svg\\s*,\\s*svg\\s+\\*\\s*\\)\\s*\\{[^}]*color:\\s*inherit\\s*!important`),
+  "Native top-bar SVG icons must inherit their control foreground.",
+);
+assert.match(
+  css,
+  new RegExp(`${nativeTopBarScope}\\s+${nativeTopBarControls}:not\\(:disabled\\):not\\(\\[aria-disabled="true"\\]\\):hover\\s*\\{[^}]*background:\\s*#dceeff\\s*!important[^}]*border-radius:\\s*6px`),
+  "Enabled native top-bar controls must receive the selected pale-blue hover state.",
+);
+assert.match(
+  css,
+  new RegExp(`${nativeTopBarScope}\\s+${nativeTopBarControls}:is\\(\\s*:active\\s*,\\s*\\[aria-expanded="true"\\]\\s*,\\s*\\[aria-pressed="true"\\]\\s*,\\s*\\[data-state="open"\\]\\s*\\)\\s*\\{[^}]*background:\\s*#c7e3fa\\s*!important`),
+  "Pressed, expanded, selected, and open top-bar controls must share the active pale-blue state.",
+);
+assert.match(
+  css,
+  new RegExp(`${nativeTopBarScope}\\s+${nativeTopBarControls}:focus-visible\\s*\\{[^}]*outline:\\s*2px\\s+solid\\s+#2e78b7\\s*!important[^}]*outline-offset:\\s*1px`),
+  "Keyboard focus must remain visibly outlined in the native top bar.",
+);
+assert.match(
+  css,
+  new RegExp(`${nativeTopBarScope}\\s+${nativeTopBarControls}:is\\(\\s*:disabled\\s*,\\s*\\[aria-disabled="true"\\]\\s*\\)\\s*\\{[^}]*color:\\s*#7892aa\\s*!important`),
+  "Only genuinely disabled native top-bar controls may use muted blue-gray.",
+);
+
 assert.match(
   css,
   /data-dream-shell="light"[^}]*main\.main-surface:not\(\.qq-skin-home-shell\)[\s\S]*?background:\s*#f7fbff\s*!important/,
