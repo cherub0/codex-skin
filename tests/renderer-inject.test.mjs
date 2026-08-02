@@ -96,6 +96,21 @@ assert.match(template, /root\.classList\.add\("codex-qq-skin"\)/);
 assert.match(css, /:root\.codex-qq-skin/);
 assert.match(css, /#codex-qq-skin-retro-shell/);
 assert.match(css, /#codex-qq-skin-home-pet/);
+assert.match(
+  css,
+  /\.dream-retro-title-penguin\s*\{[^}]*left:\s*12px[^}]*width:\s*34px/,
+  "The desktop title penguin must sit at the left edge without changing size.",
+);
+assert.match(
+  css,
+  /\.dream-retro-titlebar strong\s*\{[^}]*left:\s*50px[^}]*right:\s*128px/,
+  "The desktop title must follow the left-aligned penguin and preserve its control safe area.",
+);
+assert.match(
+  css,
+  /@media\s*\(max-width:\s*760px\)[\s\S]*?\.dream-retro-title-penguin\s*\{[^}]*left:\s*12px[^}]*width:\s*31px[^}]*height:\s*31px[^}]*\}[\s\S]*?\.dream-retro-titlebar strong\s*\{[^}]*left:\s*50px[^}]*right:\s*112px/,
+  "The narrow title bar must retain left alignment and its native-control safe area.",
+);
 assert.doesNotMatch(
   css,
   /main\.main-surface\s*>\s*header\.app-header-tint\s*\{[^}]*\b(?:position|z-index)\s*:/,

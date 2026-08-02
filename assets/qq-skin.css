@@ -259,7 +259,7 @@ html.codex-qq-skin body > #root > div:first-of-type {
 
 .dream-retro-title-penguin {
   position: absolute;
-  left: 88px;
+  left: 12px;
   top: 2px;
   width: 34px;
   height: 34px;
@@ -269,7 +269,7 @@ html.codex-qq-skin body > #root > div:first-of-type {
 
 .dream-retro-titlebar strong {
   position: absolute;
-  left: 126px;
+  left: 50px;
   right: 128px;
   top: 0;
   overflow: hidden;
@@ -436,9 +436,9 @@ html.codex-qq-skin body > #root > div:first-of-type {
   html.codex-qq-skin body { padding-top: 64px !important; }
   html.codex-qq-skin body > #root { height: calc(100vh - 80px) !important; }
   .dream-retro-titlebar { height: 35px; }
-  .dream-retro-title-penguin { left: 76px; width: 31px; height: 31px; }
+  .dream-retro-title-penguin { left: 12px; width: 31px; height: 31px; }
   .dream-retro-titlebar strong {
-    left: 111px;
+    left: 50px;
     right: 112px;
     top: 0;
     font-size: 16px;
