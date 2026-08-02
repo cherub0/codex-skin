@@ -168,6 +168,21 @@ assert.match(
   /data-dream-shell="light"[\s\S]*?\[data-pip-obstacle="thread-summary-panel"\]\s+\[class~="bg-token-dropdown-background"\]\s*\{[^}]*background:\s*#f8fcff\s*!important[^}]*color:\s*#17395f\s*!important/,
   "The current environment summary container and sticky headers must stay light and readable.",
 );
+assert.match(
+  css,
+  /data-dream-shell="light"[\s\S]*?:is\(\s*main\.main-surface:not\(\.qq-skin-home-shell\),\s*\[data-app-shell-main-surface="default"\]:not\(\.qq-skin-home-shell\)\s*\)\s+\[data-testid="subagent-activity-inline-group"\]\s*\{[^}]*color:\s*#315b82\s*!important/,
+  "Subagent status rows on the current light task surface must use readable blue-gray text.",
+);
+assert.match(
+  css,
+  /\[data-local-conversation-item-target-ids\^="exec-"\]\s+\.group\\\/activity-header\s*\{[^}]*background:\s*#f3f8fd\s*!important/,
+  "Command status headers must use a light auxiliary surface without changing expanded technical content.",
+);
+assert.match(
+  css,
+  /\[data-local-conversation-item-target-ids\^="exec-"\]\s+\.group\\\/activity-header\s+\[class\*="text-token-conversation-summary-"\]\s*\{[^}]*color:\s*#315b82\s*!important/,
+  "Command status labels must be readable on the light auxiliary surface.",
+);
 assert.doesNotMatch(
   css,
   /data-dream-shell="light"[^}]*main\.main-surface:not\(\.qq-skin-home-shell\)[^{]*\{[^}]*background:\s*(?:#111318|#000|black)/i,

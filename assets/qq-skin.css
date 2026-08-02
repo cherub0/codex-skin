@@ -1376,6 +1376,63 @@ html.codex-qq-skin[data-dream-shell="light"]
   backdrop-filter: none !important;
 }
 
+/* Current Codex tool and subagent summaries carry dark-theme foreground tokens
+   on their compact headers. Keep these auxiliary rows light without reaching
+   into expanded terminal, code, or diff content below the headers. */
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [data-testid="subagent-activity-inline-group"] {
+  color: #315b82 !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [data-testid="subagent-activity-inline-group"] > button {
+  border-color: rgb(103 153 199 / .42) !important;
+  background: #eef7ff !important;
+  color: #315b82 !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / .88) !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [data-testid="subagent-activity-inline-group"] > button span,
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [data-testid="subagent-activity-inline-group"] > span {
+  color: #315b82 !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [data-local-conversation-item-target-ids^="exec-"] .group\/activity-header {
+  padding: 2px 7px !important;
+  border: 1px solid rgb(112 158 199 / .30) !important;
+  border-radius: 6px !important;
+  background: #f3f8fd !important;
+  color: #315b82 !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / .82) !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [data-local-conversation-item-target-ids^="exec-"] .group\/activity-header
+  [class*="text-token-conversation-summary-"] {
+  color: #315b82 !important;
+}
+
 @media (max-width: 1179px) {
   #codex-qq-skin-companion,
   #codex-qq-skin-right-tray {
