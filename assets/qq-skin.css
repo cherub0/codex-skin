@@ -640,7 +640,10 @@ html.codex-qq-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mod
 }
 
 html.codex-qq-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"]
-  main.main-surface:not(.qq-skin-home-shell) [class*="_markdown"] {
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [class*="_markdown"] {
   color: var(--ds-text) !important;
   text-shadow:
     0 1px 2px rgb(var(--ds-bg-rgb) / .82),
@@ -648,7 +651,10 @@ html.codex-qq-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mod
 }
 
 html.codex-qq-skin[data-dream-shell="light"]:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"]
-  main.main-surface:not(.qq-skin-home-shell) [class*="_markdown"] {
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [class*="_markdown"] {
   text-shadow:
     0 1px 2px rgb(var(--ds-panel-rgb) / .92),
     0 0 10px rgb(var(--ds-panel-rgb) / .72);
@@ -1039,6 +1045,12 @@ html.codex-qq-skin[data-dream-shell="light"] #codex-qq-skin-companion {
   box-shadow: 0 5px 14px rgb(45 96 145 / .12) !important;
 }
 
+html.codex-qq-skin[data-dream-shell="light"]
+  [data-pip-obstacle="thread-summary-panel"] [class~="bg-token-dropdown-background"] {
+  background: #f8fcff !important;
+  color: #17395f !important;
+}
+
 /* Classic blue-silver workspace. These selectors use Codex's stable action
    and conversation attributes so native navigation, drag/drop and virtualized
    turn measurement keep working. */
@@ -1052,14 +1064,23 @@ html.codex-qq-skin[data-dream-shell="light"] {
 }
 
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
-  main.main-surface:not(.qq-skin-home-shell) {
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) {
   background: #f7fbff !important;
 }
 
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
-  main.main-surface:not(.qq-skin-home-shell) [role="main"],
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [role="main"],
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
-  main.main-surface:not(.qq-skin-home-shell) .thread-scroll-container {
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) .thread-scroll-container {
   background: var(--dream-classic-panel) !important;
 }
 
@@ -1258,7 +1279,10 @@ html.codex-qq-skin[data-dream-shell="light"]:is([data-dream-three-pane="true"], 
 
 /* Each user + assistant turn becomes one framed conversation card. */
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
-  main.main-surface:not(.qq-skin-home-shell) [data-turn-key] {
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [data-turn-key] {
   position: relative !important;
   margin: 0 8px 15px !important;
   padding: 12px 14px 14px !important;
@@ -1273,12 +1297,18 @@ html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
 }
 
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
-  main.main-surface:not(.qq-skin-home-shell) [data-turn-key]:has([data-local-conversation-final-assistant="true"]) {
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [data-turn-key]:has([data-local-conversation-final-assistant="true"]) {
   border-color: rgb(67 129 188 / .44) !important;
 }
 
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
-  main.main-surface:not(.qq-skin-home-shell) [data-user-message-bubble="true"] {
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [data-user-message-bubble="true"] {
   max-width: 84% !important;
   color: #17395f !important;
   border: 1px solid rgb(75 135 190 / .36) !important;
@@ -1288,7 +1318,10 @@ html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
 }
 
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
-  main.main-surface:not(.qq-skin-home-shell)
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  )
   [data-content-search-unit-key$=":assistant"] {
   margin-top: 12px !important;
   padding: 13px 2px 0 !important;
@@ -1297,7 +1330,10 @@ html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
 }
 
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
-  main.main-surface:not(.qq-skin-home-shell)
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  )
   [data-content-search-unit-key$=":assistant"] pre {
   overflow: auto !important;
   border: 1px solid rgb(72 132 190 / .46) !important;
@@ -1310,9 +1346,15 @@ html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
 }
 
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
-  main.main-surface:not(.qq-skin-home-shell) :not(pre) > code,
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) :not(pre) > code,
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
-  main.main-surface:not(.qq-skin-home-shell) [data-markdown-copy="inline-code"] {
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) [data-markdown-copy="inline-code"] {
   border: 1px solid rgb(85 140 190 / .30) !important;
   border-radius: 5px !important;
   background: #e8f2fb !important;
@@ -1322,7 +1364,10 @@ html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
 
 /* The task composer follows the white-blue QQ input panel. */
 html.codex-qq-skin[data-dream-shell="light"]
-  main.main-surface:not(.qq-skin-home-shell) .composer-surface-chrome {
+  :is(
+    main.main-surface:not(.qq-skin-home-shell),
+    [data-app-shell-main-surface="default"]:not(.qq-skin-home-shell)
+  ) .composer-surface-chrome {
   color: #17395f !important;
   border: 1px solid #78add8 !important;
   border-radius: 12px !important;
@@ -1893,7 +1938,8 @@ html.codex-qq-skin[data-dream-art-wide="true"] main.main-surface
 /* Codex paints a second opaque fade behind the sticky composer. The composer
    already owns its readable surface, so retaining this layer creates a false
    bottom panel and makes the control look duplicated. */
-html.codex-qq-skin[data-dream-art-wide="true"] main.main-surface
+html.codex-qq-skin[data-dream-art-wide="true"]
+  :is(main.main-surface, [data-app-shell-main-surface="default"])
   .thread-scroll-container .bg-gradient-to-t.from-token-main-surface-primary {
   background: transparent !important;
 }

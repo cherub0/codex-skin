@@ -27,12 +27,18 @@ function splitSelectorList(selectors) {
 }
 
 function isThreePanePrimaryTaskSurfaceSelector(selector) {
-  const taskSurface = "main.main-surface:not(.qq-skin-home-shell)";
-  const targetIndex = selector.indexOf(taskSurface);
-  if (targetIndex === -1 || !selector.startsWith("html.codex-qq-skin")) return false;
+  if (!selector.startsWith("html.codex-qq-skin")) return false;
   if (!selector.includes('[data-dream-shell="light"]') || !selector.includes('[data-dream-three-pane="true"]')) return false;
 
-  const rawSuffix = selector.slice(targetIndex + taskSurface.length);
+  const taskSurfacePatterns = [
+    /:is\(\s*main\.main-surface:not\(\.qq-skin-home-shell\)\s*,\s*\[data-app-shell-main-surface="default"\]:not\(\.qq-skin-home-shell\)\s*\)/,
+    /main\.main-surface:not\(\.qq-skin-home-shell\)/,
+    /\[data-app-shell-main-surface="default"\]:not\(\.qq-skin-home-shell\)/,
+  ];
+  const target = taskSurfacePatterns.map((pattern) => pattern.exec(selector)).find(Boolean);
+  if (!target) return false;
+
+  const rawSuffix = selector.slice(target.index + target[0].length);
   if (rawSuffix.trim() && rawSuffix.length !== rawSuffix.trimStart().length) return false;
 
   const suffix = rawSuffix.trim();
@@ -103,9 +109,24 @@ assert.match(
 );
 assert.match(
   css,
-  /html\.codex-qq-skin\[data-dream-shell="light"\]\[data-dream-three-pane="true"\]\s+main\.main-surface:not\(\.qq-skin-home-shell\)\s*\{\s*background:\s*#f7fbff\s*!important/,
-  "The three-pane fixed light shell must retain the light-blue task surface after the cascade.",
+  /html\.codex-qq-skin\[data-dream-shell="light"\]\[data-dream-three-pane="true"\]\s+:is\(\s*main\.main-surface:not\(\.qq-skin-home-shell\),\s*\[data-app-shell-main-surface="default"\]:not\(\.qq-skin-home-shell\)\s*\)\s*\{[^}]*background:\s*#f7fbff\s*!important/,
+  "The current stable Codex task surface must receive the fixed-light background.",
 );
+for (const contract of [
+  { selector: "\\[data-turn-key\\]", label: "conversation cards" },
+  { selector: "\\[data-user-message-bubble=\"true\"\\]", label: "user bubbles" },
+  { selector: "\\[class\\*=\"_markdown\"\\]", label: "current assistant markdown" },
+  { selector: "\\.composer-surface-chrome", label: "composer" },
+]) {
+  assert.match(
+    css,
+    new RegExp(
+      `data-dream-shell="light"[\\s\\S]*?:is\\(\\s*main\\.main-surface:not\\(\\.qq-skin-home-shell\\),\\s*` +
+      `\\[data-app-shell-main-surface="default"\\]:not\\(\\.qq-skin-home-shell\\)\\s*\\)\\s+${contract.selector}`,
+    ),
+    `The current stable Codex task surface must receive fixed-light ${contract.label} treatment.`,
+  );
+}
 assertThreePaneFixedLightTaskSurfaceWins(css);
 assert.throws(
   () => assertThreePaneFixedLightTaskSurfaceWins(`${css}
@@ -136,6 +157,16 @@ assert.match(
   css,
   /composer-surface-chrome[\s\S]*?background:\s*linear-gradient\(180deg,\s*#ffffff\s*0%,\s*#eaf6ff\s*100%\)\s*!important/,
   "The task composer must use the selected white-blue panel.",
+);
+assert.match(
+  css,
+  /:is\(\s*main\.main-surface\s*,\s*\[data-app-shell-main-surface="default"\]\s*\)\s+\.thread-scroll-container \.bg-gradient-to-t\.from-token-main-surface-primary\s*\{[^}]*background:\s*transparent\s*!important/,
+  "The current task surface must remove the native dark composer fades.",
+);
+assert.match(
+  css,
+  /data-dream-shell="light"[\s\S]*?\[data-pip-obstacle="thread-summary-panel"\]\s+\[class~="bg-token-dropdown-background"\]\s*\{[^}]*background:\s*#f8fcff\s*!important[^}]*color:\s*#17395f\s*!important/,
+  "The current environment summary container and sticky headers must stay light and readable.",
 );
 assert.doesNotMatch(
   css,
