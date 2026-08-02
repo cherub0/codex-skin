@@ -8,6 +8,25 @@ const windowsRoot = path.resolve(here, "..");
 const template = await fs.readFile(path.join(windowsRoot, "assets", "renderer-inject.js"), "utf8");
 const css = await fs.readFile(path.join(windowsRoot, "assets", "qq-skin.css"), "utf8");
 
+function assertThreePaneFixedLightTaskSurfaceWins(stylesheet) {
+  const primarySelector = /^(?=[\s\S]*\[data-dream-shell="light"\])(?=[\s\S]*\[data-dream-three-pane="true"\])html\.codex-qq-skin[\s\S]*main\.main-surface:not\(\.qq-skin-home-shell\)\s*$/;
+  const backgrounds = [];
+
+  for (const [, selectors, declarations] of stylesheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!selectors.split(",").some((selector) => primarySelector.test(selector.trim()))) continue;
+
+    for (const [, property, value] of declarations.matchAll(/\b(background(?:-color)?)\s*:\s*([^;{}]+?)\s*!important\s*;/g)) {
+      backgrounds.push({ property, value: value.trim() });
+    }
+  }
+
+  assert.deepEqual(
+    backgrounds,
+    [{ property: "background", value: "#f7fbff" }],
+    "The fixed-light three-pane primary task surface must have no competing background declaration.",
+  );
+}
+
 for (const placeholder of [
   "__QQ_SKIN_CSS_JSON__",
   "__QQ_SKIN_ART_JSON__",
@@ -47,6 +66,17 @@ assert.match(
   css,
   /html\.codex-qq-skin\[data-dream-shell="light"\]\[data-dream-three-pane="true"\]\s+main\.main-surface:not\(\.qq-skin-home-shell\)\s*\{\s*background:\s*#f7fbff\s*!important/,
   "The three-pane fixed light shell must retain the light-blue task surface after the cascade.",
+);
+assertThreePaneFixedLightTaskSurfaceWins(css);
+assert.throws(
+  () => assertThreePaneFixedLightTaskSurfaceWins(`${css}
+html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
+  main.main-surface:not(.qq-skin-home-shell) {
+  background: #111318 !important;
+}
+`),
+  /must have no competing background declaration/,
+  "The regression fixture must reject a later competing three-pane task-surface background.",
 );
 assert.match(
   css,
