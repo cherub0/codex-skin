@@ -183,6 +183,21 @@ function Write-QQSkinTheme {
   Write-QQSkinUtf8FileAtomically -Path $themePath -Content ($json + "`r`n")
 }
 
+function Set-QQSkinThemeFixedLight {
+  param([Parameter(Mandatory = $true)][string]$ThemeDirectory)
+  $loaded = Read-QQSkinTheme -ThemeDirectory $ThemeDirectory
+  if ("$($loaded.Theme.appearance)" -cne 'light') {
+    if ($loaded.Theme.PSObject.Properties['appearance']) {
+      $loaded.Theme.appearance = 'light'
+    } else {
+      $loaded.Theme | Add-Member -NotePropertyName appearance -NotePropertyValue 'light'
+    }
+    Write-QQSkinTheme -ThemeDirectory $loaded.Directory -Theme $loaded.Theme
+    $loaded = Read-QQSkinTheme -ThemeDirectory $loaded.Directory
+  }
+  return $loaded
+}
+
 function Initialize-QQSkinThemeStore {
   param(
     [Parameter(Mandatory = $true)][string]$SkillRoot,
@@ -214,6 +229,7 @@ function Initialize-QQSkinThemeStore {
     Assert-QQSkinNoReparseComponents -Path $activeTheme
     Copy-Item -LiteralPath (Join-Path $assetRoot 'theme.json') -Destination $activeTheme -Force
   }
+  $null = Set-QQSkinThemeFixedLight -ThemeDirectory $paths.Active
   $retiredPresetDirectory = Join-Path $paths.Saved 'preset-romantic-rose'
   Assert-QQSkinNoReparseComponents -Path $retiredPresetDirectory
   if (Test-Path -LiteralPath $retiredPresetDirectory) {
@@ -223,17 +239,15 @@ function Initialize-QQSkinThemeStore {
   $presetTheme = Join-Path $presetDirectory 'theme.json'
   Assert-QQSkinNoReparseComponents -Path $presetDirectory
   Assert-QQSkinNoReparseComponents -Path $presetTheme
-  if (-not (Test-Path -LiteralPath $presetTheme -PathType Leaf)) {
-    Ensure-QQSkinManagedDirectory -Path $presetDirectory -Root $paths.Root
-    $presetImage = Join-Path $presetDirectory 'qq-reference.png'
-    Assert-QQSkinNoReparseComponents -Path $presetImage
-    Copy-Item -LiteralPath (Join-Path $assetRoot 'qq-reference.png') `
-      -Destination $presetImage -Force
-    Assert-QQSkinNoReparseComponents -Path $presetImage
-    Assert-QQSkinImageFile -Path $presetImage
-    Assert-QQSkinNoReparseComponents -Path $presetTheme
-    Copy-Item -LiteralPath (Join-Path $assetRoot 'theme.json') -Destination $presetTheme -Force
-  }
+  Ensure-QQSkinManagedDirectory -Path $presetDirectory -Root $paths.Root
+  $presetImage = Join-Path $presetDirectory 'qq-reference.png'
+  Assert-QQSkinNoReparseComponents -Path $presetImage
+  Copy-Item -LiteralPath (Join-Path $assetRoot 'qq-reference.png') `
+    -Destination $presetImage -Force
+  Assert-QQSkinNoReparseComponents -Path $presetImage
+  Assert-QQSkinImageFile -Path $presetImage
+  Assert-QQSkinNoReparseComponents -Path $presetTheme
+  Copy-Item -LiteralPath (Join-Path $assetRoot 'theme.json') -Destination $presetTheme -Force
   $null = Read-QQSkinTheme -ThemeDirectory $paths.Active
   return $paths
 }
@@ -264,7 +278,7 @@ function Set-QQSkinActiveTheme {
     $Theme = [pscustomobject]@{
       id = 'custom'
       name = '自定义主题'
-      appearance = 'auto'
+      appearance = 'light'
       art = [pscustomobject]@{ focusX = $null; focusY = $null; safeArea = 'auto'; taskMode = 'auto' }
       palette = [pscustomobject]@{}
     }
@@ -284,7 +298,11 @@ function Set-QQSkinActiveTheme {
     $Theme | Add-Member -NotePropertyName image -NotePropertyValue $imageName -Force
     if ($Name) { $Theme | Add-Member -NotePropertyName name -NotePropertyValue $Name -Force }
     if (-not $Theme.id) { $Theme | Add-Member -NotePropertyName id -NotePropertyValue 'custom' -Force }
-    if (-not $Theme.appearance) { $Theme | Add-Member -NotePropertyName appearance -NotePropertyValue 'auto' -Force }
+    if ($Theme.PSObject.Properties['appearance']) {
+      $Theme.appearance = 'light'
+    } else {
+      $Theme | Add-Member -NotePropertyName appearance -NotePropertyValue 'light'
+    }
     if (-not $Theme.art) {
       $Theme | Add-Member -NotePropertyName art -NotePropertyValue `
         ([pscustomobject]@{ focusX = $null; focusY = $null; safeArea = 'auto'; taskMode = 'auto' }) -Force

@@ -4,5 +4,7 @@ logs/
 *.bak
 *.zip
 node_modules/
+.worktrees/
+.superpowers/
 .DS_Store
 Thumbs.db

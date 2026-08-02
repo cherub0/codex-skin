@@ -13,7 +13,13 @@ function createFixture() {
   const observers = [];
   const timers = new Map();
   let nextTimer = 1;
-  const markers = { shell: false, sidebar: false };
+  const markers = {
+    shell: false,
+    shellData: false,
+    sidebar: false,
+    composer: false,
+    main: false,
+  };
   const context = {
     window: { installs: [] },
     document: {
@@ -21,7 +27,10 @@ function createFixture() {
       body: {},
       querySelector(selector) {
         if (selector === "main.main-surface") return markers.shell ? {} : null;
+        if (selector === '[data-app-shell-main-surface="default"]') return markers.shellData ? {} : null;
         if (selector === "aside.app-shell-left-panel") return markers.sidebar ? {} : null;
+        if (selector === ".composer-surface-chrome") return markers.composer ? {} : null;
+        if (selector === '[role="main"]') return markers.main ? {} : null;
         return null;
       },
     },
@@ -50,15 +59,51 @@ assert.deepEqual(guarded.context.window.installs, [], "Auxiliary app targets mus
 guarded.markers.shell = true;
 guarded.observers[0].callback([]);
 assert.deepEqual(guarded.context.window.installs, [], "A main surface without the Codex sidebar is not sufficient.");
+guarded.markers.main = true;
+guarded.observers[0].callback([]);
+assert.deepEqual(
+  guarded.context.window.installs,
+  [],
+  "Legacy shell and content markers must not bypass the legacy sidebar requirement.",
+);
 guarded.markers.sidebar = true;
 guarded.observers[0].callback([]);
 assert.deepEqual(guarded.context.window.installs, ["guarded"], "The guarded payload should install once the shell is complete.");
+
+const incompleteCurrentSurface = createFixture();
+vm.runInNewContext(
+  earlyPayloadFor('window.installs.push("incomplete-current")', "incomplete-current"),
+  incompleteCurrentSurface.context,
+);
+incompleteCurrentSurface.markers.shellData = true;
+incompleteCurrentSurface.markers.sidebar = true;
+incompleteCurrentSurface.observers[0].callback([]);
+assert.deepEqual(
+  incompleteCurrentSurface.context.window.installs,
+  [],
+  "A current surface plus sidebar must still wait for current content.",
+);
+
+const currentSurface = createFixture();
+vm.runInNewContext(
+  earlyPayloadFor('window.installs.push("current")', "current"),
+  currentSurface.context,
+);
+currentSurface.markers.shellData = true;
+currentSurface.markers.main = true;
+currentSurface.observers[0].callback([]);
+assert.deepEqual(
+  currentSurface.context.window.installs,
+  ["current"],
+  "The current stable surface must install before the sidebar mounts.",
+);
 
 const generations = createFixture();
 vm.runInNewContext(earlyPayloadFor('window.installs.push("old")', "old"), generations.context);
 vm.runInNewContext(earlyPayloadFor('window.installs.push("new")', "new"), generations.context);
 generations.markers.shell = true;
 generations.markers.sidebar = true;
+generations.markers.main = true;
 for (const observer of generations.observers) observer.callback([]);
 assert.deepEqual(
   generations.context.window.installs,
