@@ -721,6 +721,96 @@ html.codex-qq-skin main.main-surface > header.app-header-tint {
   backdrop-filter: blur(14px) saturate(108%) !important;
 }
 
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(div, header):has(> [role="menubar"])
+  > [role="menubar"] > [role="menuitem"] {
+  color: #245f91 !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(div, header):has(> [role="menubar"])
+  > [role="menubar"] > [role="menuitem"] :is(svg, svg *) {
+  color: inherit !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(div, header):has(> [role="menubar"])
+  > [role="menubar"] > [role="menuitem"]:not(:disabled):not([aria-disabled="true"]):hover {
+  background: #dceeff !important;
+  border-radius: 6px;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(div, header):has(> [role="menubar"])
+  > [role="menubar"] > [role="menuitem"]:is(
+    :active,
+    [aria-expanded="true"],
+    [aria-pressed="true"],
+    [data-state="open"]
+  ) {
+  background: #c7e3fa !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(div, header):has(> [role="menubar"])
+  > [role="menubar"] > [role="menuitem"]:focus-visible {
+  outline: 2px solid #2e78b7 !important;
+  outline-offset: 1px;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  :is(div, header):has(> [role="menubar"])
+  > [role="menubar"] > [role="menuitem"]:is(:disabled, [aria-disabled="true"]) {
+  color: #7892aa !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"] .qq-skin-native-topbar-utilities {
+  position: fixed !important;
+  inset: var(--qq-skin-topbar-utility-top) auto auto var(--qq-skin-topbar-utility-left) !important;
+  display: flex !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  translate: none !important;
+  pointer-events: auto !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"] .qq-skin-native-topbar-utilities button {
+  color: #245f91 !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"] .qq-skin-native-topbar-utilities button :is(svg, svg *) {
+  color: inherit !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  .qq-skin-native-topbar-utilities button:not(:disabled):hover {
+  background: #dceeff !important;
+  border-radius: 6px;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  .qq-skin-native-topbar-utilities button:is(
+    :active,
+    [aria-expanded="true"],
+    [aria-pressed="true"],
+    [data-state="open"]
+  ) {
+  background: #c7e3fa !important;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  .qq-skin-native-topbar-utilities button:focus-visible {
+  outline: 2px solid #2e78b7 !important;
+  outline-offset: 1px;
+}
+
+html.codex-qq-skin[data-dream-shell="light"]
+  .qq-skin-native-topbar-utilities button:is(:disabled, [aria-disabled="true"]) {
+  color: #7892aa !important;
+}
+
 #codex-qq-skin-chrome {
   position: fixed;
   z-index: 31;
