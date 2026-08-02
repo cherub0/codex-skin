@@ -150,6 +150,71 @@ assert.match(
   new RegExp(`${nativeTopBarScope}\\s+${nativeTopBarControls}:is\\(\\s*:disabled\\s*,\\s*\\[aria-disabled="true"\\]\\s*\\)\\s*\\{[^}]*color:\\s*#7892aa\\s*!important`),
   "Only genuinely disabled application-menu items may use muted blue-gray.",
 );
+assert.match(
+  template,
+  /const TOPBAR_UTILITY_CLASS\s*=\s*"qq-skin-native-topbar-utilities"/,
+  "The renderer must expose a stable marker for the native top-bar utility group.",
+);
+assert.match(
+  template,
+  /const TOPBAR_UTILITY_LEFT\s*=\s*"--qq-skin-topbar-utility-left"[\s\S]*?const TOPBAR_UTILITY_TOP\s*=\s*"--qq-skin-topbar-utility-top"/,
+  "The renderer must expose stable top-layer position variables.",
+);
+assert.match(
+  template,
+  /const clearNativeTopbarUtilities\s*=\s*\(active\s*=\s*null\)\s*=>[\s\S]*?hidePopover\(\)[\s\S]*?removeAttribute\("popover"\)/,
+  "Cleanup must close the top-layer utility group without reparenting native DOM.",
+);
+assert.match(
+  template,
+  /const utilityButtons\s*=\s*\[\.\.\.document\.querySelectorAll\('button\[aria-label\]'\)\][\s\S]*?\.sort\([\s\S]*?\.slice\(0,\s*2\)/,
+  "Utility discovery must keep the two leftmost aligned controls so scrolled content cannot join the group.",
+);
+assert.match(
+  template,
+  /syncRouteState[\s\S]*?syncNativeTopbarUtilities\(\)/,
+  "Route synchronization must refresh the native utility placement.",
+);
+assert.match(
+  template,
+  /utilityBox\.width\s*>\s*160[\s\S]*?utilityBox\.height\s*>\s*64[\s\S]*?utilityGroup\.contains\(topbar\)/,
+  "Utility discovery must reject broad or unsafe common ancestors.",
+);
+assert.match(
+  template,
+  /utilityGroup\.setAttribute\("popover",\s*"manual"\)[\s\S]*?utilityGroup\.showPopover\(\)/,
+  "The original native utility group must enter the browser top layer without DOM reparenting.",
+);
+assert.match(
+  template,
+  /cleanup\s*=\s*\(\)\s*=>[\s\S]*?clearNativeTopbarUtilities\(\)/,
+  "Skin cleanup must close and unmark the native utility group.",
+);
+assert.match(
+  css,
+  /\.qq-skin-native-topbar-utilities\s*\{[^}]*position:\s*fixed\s*!important[^}]*inset:\s*var\(--qq-skin-topbar-utility-top\)\s+auto\s+auto\s+var\(--qq-skin-topbar-utility-left\)\s*!important[^}]*pointer-events:\s*auto\s*!important/,
+  "The top-layer utility group must consume measured coordinates and remain interactive.",
+);
+assert.match(
+  css,
+  /\.qq-skin-native-topbar-utilities\s+button\s*\{[^}]*color:\s*#245f91\s*!important/,
+  "The measured search and priority controls must use the same QQ blue as the application menu.",
+);
+assert.match(
+  css,
+  /\.qq-skin-native-topbar-utilities\s+button:not\(:disabled\):hover\s*\{[^}]*background:\s*#dceeff\s*!important/,
+  "The measured search and priority controls must keep the approved pale-blue hover surface.",
+);
+assert.match(
+  css,
+  /\.qq-skin-native-topbar-utilities\s+button:is\(\s*:active,\s*\[aria-expanded="true"\],\s*\[aria-pressed="true"\],\s*\[data-state="open"\]\s*\)\s*\{[^}]*background:\s*#c7e3fa\s*!important/,
+  "Top-layer utility controls must retain an explicit active and expanded state.",
+);
+assert.match(
+  css,
+  /\.qq-skin-native-topbar-utilities\s+button:focus-visible\s*\{[^}]*outline:\s*2px\s+solid\s+#2e78b7\s*!important/,
+  "Top-layer utility controls must retain a visible keyboard focus outline.",
+);
 
 assert.match(
   css,

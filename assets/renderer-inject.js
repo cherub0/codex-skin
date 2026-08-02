@@ -8,6 +8,9 @@
   const RIGHT_TRAY_ID = "codex-qq-skin-right-tray";
   const RETRO_SHELL_ID = "codex-qq-skin-retro-shell";
   const RETRO_PROFILE_ID = "codex-qq-skin-retro-profile";
+  const TOPBAR_UTILITY_CLASS = "qq-skin-native-topbar-utilities";
+  const TOPBAR_UTILITY_LEFT = "--qq-skin-topbar-utility-left";
+  const TOPBAR_UTILITY_TOP = "--qq-skin-topbar-utility-top";
   const SHELL_ATTR = "data-dream-shell";
   const ART_ATTRS = [
     "data-dream-art-wide", "data-dream-art-safe", "data-dream-task-mode",
@@ -685,6 +688,93 @@
     }
   };
 
+  const clearNativeTopbarUtilities = (active = null) => {
+    for (const node of document.querySelectorAll(`.${TOPBAR_UTILITY_CLASS}`)) {
+      if (node === active) continue;
+      try {
+        if (node.matches(":popover-open")) node.hidePopover();
+      } catch {}
+      node.classList.remove(TOPBAR_UTILITY_CLASS);
+      node.removeAttribute("popover");
+      node.style.removeProperty(TOPBAR_UTILITY_LEFT);
+      node.style.removeProperty(TOPBAR_UTILITY_TOP);
+    }
+  };
+
+  const syncNativeTopbarUtilities = () => {
+    const menubar = [...document.querySelectorAll('[role="menubar"]')].find((candidate) => {
+      if (typeof candidate.getBoundingClientRect !== "function") return false;
+      const box = candidate.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 &&
+        [...candidate.children].some((node) => node.matches?.('[role="menuitem"]'));
+    });
+    const topbar = menubar?.parentElement;
+    if (!menubar || !topbar) {
+      clearNativeTopbarUtilities();
+      return;
+    }
+
+    const menuItems = [...menubar.children].filter((node) => {
+      if (!node.matches?.('[role="menuitem"]') ||
+          typeof node.getBoundingClientRect !== "function") return false;
+      const box = node.getBoundingClientRect();
+      return box.width > 0 && box.height > 0;
+    });
+    if (!menuItems.length) {
+      clearNativeTopbarUtilities();
+      return;
+    }
+
+    const menubarBox = menubar.getBoundingClientRect();
+    const utilityButtons = [...document.querySelectorAll('button[aria-label]')]
+      .filter((button) => {
+        if (topbar.contains(button) || typeof button.getBoundingClientRect !== "function") return false;
+        const box = button.getBoundingClientRect();
+        return box.width > 0 && box.height > 0 && box.left >= menubarBox.left &&
+          box.top < menubarBox.bottom && box.bottom > menubarBox.top;
+      })
+      .sort((left, right) =>
+        left.getBoundingClientRect().left - right.getBoundingClientRect().left)
+      .slice(0, 2);
+    if (utilityButtons.length < 2) {
+      clearNativeTopbarUtilities();
+      return;
+    }
+
+    let utilityGroup = utilityButtons[0].parentElement;
+    while (utilityGroup && !utilityButtons.every((button) => utilityGroup.contains(button))) {
+      utilityGroup = utilityGroup.parentElement;
+    }
+    if (!utilityGroup || typeof utilityGroup.getBoundingClientRect !== "function") {
+      clearNativeTopbarUtilities();
+      return;
+    }
+
+    const utilityBox = utilityGroup.getBoundingClientRect();
+    const unsafeGroup = utilityBox.width > 160 || utilityBox.height > 64 ||
+      utilityGroup.contains(topbar) || topbar.contains(utilityGroup) ||
+      utilityGroup.querySelectorAll('button[aria-label]').length !== 2;
+    const left = Math.ceil(Math.max(...menuItems.map((node) =>
+      node.getBoundingClientRect().right)) + 8);
+    const top = Math.round(menubarBox.top + (menubarBox.height - utilityBox.height) / 2);
+    if (unsafeGroup || left + utilityBox.width > window.innerWidth - 8 ||
+        typeof utilityGroup.showPopover !== "function") {
+      clearNativeTopbarUtilities();
+      return;
+    }
+
+    clearNativeTopbarUtilities(utilityGroup);
+    utilityGroup.classList.add(TOPBAR_UTILITY_CLASS);
+    utilityGroup.setAttribute("popover", "manual");
+    setStyleProperty(utilityGroup, TOPBAR_UTILITY_LEFT, `${left}px`);
+    setStyleProperty(utilityGroup, TOPBAR_UTILITY_TOP, `${top}px`);
+    try {
+      if (!utilityGroup.matches(":popover-open")) utilityGroup.showPopover();
+    } catch {
+      clearNativeTopbarUtilities();
+    }
+  };
+
   const findRetroTitle = () => {
     const header = document.querySelector("main.main-surface > header.app-header-tint");
     const preferred = header
@@ -874,6 +964,7 @@
       if (!homeUtilityBars.has(candidate)) candidate.classList.remove("qq-skin-home-utility");
     }
     for (const candidate of homeUtilityBars) candidate.classList.add("qq-skin-home-utility");
+    syncNativeTopbarUtilities();
 
     if (!shellMain || !document.body) return;
     ensureRetroShell();
@@ -1028,6 +1119,7 @@
     document.querySelectorAll(".qq-skin-home-shell").forEach((node) => node.classList.remove("qq-skin-home-shell"));
     document.querySelectorAll(".qq-skin-home-utility").forEach((node) => node.classList.remove("qq-skin-home-utility"));
     document.querySelectorAll(".qq-skin-section-bar").forEach((node) => node.classList.remove("qq-skin-section-bar"));
+    clearNativeTopbarUtilities();
     document.getElementById(STYLE_ID)?.remove();
     document.getElementById(CHROME_ID)?.remove();
     document.getElementById(COMPANION_ID)?.remove();

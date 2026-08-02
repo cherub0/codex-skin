@@ -4,7 +4,7 @@
 
 Make the native Codex top-bar menu labels and action icons readable in the fixed light Retro QQ skin while preserving native behavior, control sizes, and window drag regions.
 
-The affected controls include the visible menu labels such as File, Edit, View, and Help, plus native search and notification actions. The change does not add, remove, reorder in the DOM, or clone controls; it may visually translate the existing utility group just far enough to clear the menu.
+The affected controls include the visible menu labels such as File, Edit, View, and Help, plus native search and notification actions. The change does not add, remove, reparent, or clone controls. It promotes the existing utility group to Chromium's top layer with a manual Popover while retaining its React-owned DOM parent.
 
 ## Current Problem
 
@@ -16,13 +16,13 @@ Live inspection of Codex 26.727 also shows two native groups occupying the same 
 
 ## Selected Approach
 
-Apply contrast rules only to direct application-menu items, leaving sibling navigation controls on their native foreground tokens. Mark the separate search/notification utility group and translate it to the first free position after the visible Help item.
+Apply contrast rules only to direct application-menu items, leaving sibling navigation controls on their native foreground tokens. Mark the separate search/notification utility group and position its manual Popover directly after the visible Help item.
 
-The renderer will calculate the required utility offset from live bounding rectangles instead of hard-coding a pixel distance. This approach is preferred over global token remapping, a fixed transform, or cloning controls: it adapts to localization and display scaling, preserves native handlers, and does not affect the sidebar, conversation content, editor, terminal, or dialogs.
+Live verification showed that translating the group cannot work reliably: its sidebar ancestors use paint containment, overflow clipping, and a lower stacking level than the application top bar. Direct reparenting was also rejected because React still owns the original host-parent relationship. The renderer therefore uses the browser top layer to escape clipping without changing the React DOM hierarchy, preserving the native buttons and handlers.
 
 ## Visual Contract
 
-- Preserve control sizes, hit areas, DOM order, and the visual order `Codex | File | Edit | View | Help | Search | Notifications`.
+- Preserve control sizes, hit areas, native command ownership, and the visual order `Codex | File | Edit | View | Help | Search | Notifications`.
 - Use QQ blue `#245f91` for default menu text; preserve the already-readable native QQ-blue treatment of visible search and notification icons.
 - Make nested SVG elements inherit `currentColor` so icons cannot retain a white native foreground.
 - Use `#dceeff` as the hover background with a 6px corner radius.
@@ -31,7 +31,7 @@ The renderer will calculate the required utility offset from live bounding recta
 - Use a muted blue-gray only for genuinely disabled controls.
 - Do not add permanent borders or button chrome in the resting state.
 - Leave Hide Sidebar, Back, and Forward on their native low-contrast foreground so they do not become visually superimposed on Codex.
-- Translate the utility group by only the measured collision distance plus an 8px gap; do not change top-bar height or button dimensions.
+- Place the utility group immediately after the menubar; the menubar's existing right padding supplies the 8px visual gap without changing top-bar height or button dimensions.
 
 ## Selector and Isolation Strategy
 
@@ -39,19 +39,19 @@ Contrast rules must be anchored to `html.codex-qq-skin[data-dream-shell="light"]
 
 The implementation must not use broad selectors such as all `header button`, all `button`, all `svg`, or global foreground-token overrides. The renderer must add a dedicated marker class only to the verified search/notification utility group, found from visible buttons aligned with and horizontally intersecting the menubar while excluding buttons contained by the application-menu top bar itself.
 
-The utility marker and CSS offset variable must be applied idempotently during the existing renderer synchronization pass. Stale markers must be removed when the target group changes, and cleanup must remove both the marker and inline variable.
+The Popover placement must be applied idempotently during the existing renderer synchronization pass. Stale markers and Popover attributes must be removed when the target group changes, and cleanup must hide the Popover and clear its positioning variables.
 
-The offset is `max(0, menuRight + 8px - utilityLeft)`. It is applied only when the translated utility group remains inside the viewport with an 8px right safety gap; otherwise the marker and offset are cleared so Codex retains its native narrow-width overflow behavior.
+Candidate discovery uses the two leftmost visible buttons aligned with the menubar while excluding buttons already contained by the application top bar. Limiting the candidates prevents a scrolled conversation button in the same horizontal band from being mistaken for part of the utility group.
 
 ## Interaction and Accessibility
 
 Native click handlers, menus, shortcuts, tooltips, and notification behavior remain owned by Codex. The skin changes presentation only.
 
-Hover, active, expanded, and focus-visible states must remain distinguishable. The implementation must not set `pointer-events`, replace accessible names, alter tab order, or cover the native controls with the decorative Retro shell.
+Hover, active, expanded, and focus-visible states must remain distinguishable. The marker explicitly restores `pointer-events: auto`; it does not replace accessible names, alter tab order, reparent React nodes, or cover the controls with the decorative Retro shell.
 
 ## Responsive Behavior
 
-The same menu color contract applies at narrow widths. The measured utility translation is enabled only when the full group fits after the visible menu and inside the viewport. Otherwise the skin clears the translation and preserves Codex's native overflow behavior; it must not force hidden menu entries back into view, increase the top-bar height, or create horizontal document overflow.
+The same menu color contract applies at narrow widths. The existing top-bar flex layout retains ownership of overflow behavior; the skin must not force hidden menu entries back into view, increase the top-bar height, or create horizontal document overflow.
 
 ## Testing
 
@@ -63,7 +63,7 @@ Automated tests will verify that:
 4. Focus-visible retains an explicit outline.
 5. Selectors are scoped to the skin's fixed-light native top bar.
 6. Hide Sidebar, Back, and Forward are excluded from the QQ-blue menu rule.
-7. The renderer marks only the colliding utility group, computes the 8px clearance offset, clears stale markers, and removes the marker during cleanup.
+7. The renderer marks only a compact two-button utility group, rejects unsafe common ancestors, uses a manual Popover, and removes the Popover during cleanup.
 8. No global button, SVG, or foreground-token rule is introduced.
 9. Existing title penguin, native window controls, and task-surface tests continue to pass.
 
@@ -71,8 +71,8 @@ Manual verification will confirm that File, Edit, View, Help, Search, and Notifi
 
 ## Non-Goals
 
-- Reordering the native top-bar DOM or changing command ownership.
-- Moving or cloning individual native controls outside their existing DOM parents.
+- Moving or cloning individual buttons separately from their existing utility group.
+- Changing native command ownership, accessible names, or tab order.
 - Converting entries into permanently bordered buttons.
 - Adding new commands.
 - Changing the injected Retro QQ toolbar below the title bar.
