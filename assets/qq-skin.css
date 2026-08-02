@@ -1038,7 +1038,10 @@ html.codex-qq-skin[data-dream-shell="light"] {
 }
 
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
-  main.main-surface:not(.qq-skin-home-shell),
+  main.main-surface:not(.qq-skin-home-shell) {
+  background: #f7fbff !important;
+}
+
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]
   main.main-surface:not(.qq-skin-home-shell) [role="main"],
 html.codex-qq-skin[data-dream-shell="light"][data-dream-three-pane="true"]

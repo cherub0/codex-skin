@@ -45,6 +45,11 @@ assert.match(
 );
 assert.match(
   css,
+  /html\.codex-qq-skin\[data-dream-shell="light"\]\[data-dream-three-pane="true"\]\s+main\.main-surface:not\(\.qq-skin-home-shell\)\s*\{\s*background:\s*#f7fbff\s*!important/,
+  "The three-pane fixed light shell must retain the light-blue task surface after the cascade.",
+);
+assert.match(
+  css,
   /data-user-message-bubble="true"[\s\S]*?background:\s*linear-gradient\(180deg,\s*#eef7ff,\s*#dcecf9\)\s*!important/,
   "User messages must retain the selected pale-blue QQ bubble.",
 );
